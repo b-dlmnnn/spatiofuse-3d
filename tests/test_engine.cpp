@@ -1,5 +1,6 @@
 #include "spatiofuse/core/math_core.hpp"
 #include "spatiofuse/fusion/extrinsic_fusion.hpp"
+#include "spatiofuse/fusion/motion_and_slip_guard.hpp"
 #include "spatiofuse/tracking/kalman_tracker_3d.hpp"
 #include "spatiofuse/tracking/hungarian.hpp"
 #include <iostream>
@@ -65,14 +66,26 @@ void testKalmanConsistencyNEES() {
     }
     double mean_nees = total_nees / trials;
     assert(mean_nees > 1.2 && mean_nees < 5.5);
-    std::cout << "[PASS] Test 3: Kalman Filter NEES Consistency (Mean NEES = " << mean_nees << ", Expected ~3.0)\n";
+    std::cout << "[PASS] Test 3: Kalman Filter NEES Consistency (Mean NEES = " << mean_nees << ")\n";
+}
+
+void testMotionAlignmentAndSlipGuard() {
+    std::vector<LidarPoint> icy_road = {
+        {10.0, 0.0, -1.73, 0.09},
+        {15.0, 1.0, -1.73, 0.10}
+    };
+    auto slip = MotionAndSlipGuard::evaluateRoadTraction(icy_road, -1.5, 18.0, 16.5);
+    assert(slip.black_ice_warning == true);
+    assert(slip.estimated_friction_mu < 0.25);
+    std::cout << "[PASS] Test 4: Motion-Compensated Alignment & Black-Ice Slip Risk Guard (mu = " << slip.estimated_friction_mu << ")\n";
 }
 
 int main() {
-    std::cout << "=== SpatioFuse-3D Verification Suite ===\n";
+    std::cout << "=== LuxFusion-3D Verification Suite ===\n";
     testOpticalCenterProjection();
     testHungarianOptimalAssignment();
     testKalmanConsistencyNEES();
-    std::cout << "=== ALL TESTS PASSED (3/3) ===\n";
+    testMotionAlignmentAndSlipGuard();
+    std::cout << "=== ALL TESTS PASSED (4/4) ===\n";
     return 0;
 }
