@@ -1,6 +1,6 @@
-# SpatioFuse-3D: Photon-Budget SNR-Adaptive LiDAR–Camera Sensor Fusion & 3D MOT Engine
+# LuxFusion-3D: Photon-Budget SNR-Adaptive LiDAR–Camera Sensor Fusion & 3D MOT Engine
 
-**SpatioFuse-3D** is a zero-dependency **Pure C++17 & CUDA** spatial perception and 3D Multi-Object Tracking (MOT) engine. Built from scratch without external runtime dependencies (no OpenCV, Eigen, or Boost), it bridges radiometric photon-budget modeling from [OptoCalib-Lab](https://github.com) with $SE(3)$ extrinsic projection, Brown-Conrady lens distortion, a 6-DOF 3D Kalman Filter, and $O(N^3)$ Kuhn-Munkres (Hungarian) optimal data association.
+**LuxFusion-3D** is a zero-dependency **Pure C++17 & CUDA** spatial perception and 3D Multi-Object Tracking (MOT) engine. Built from scratch without external runtime dependencies (no OpenCV, Eigen, or Boost), it bridges radiometric photon-budget modeling from [OptoCalib-Lab](https://github.com) with $SE(3)$ extrinsic projection, Brown-Conrady lens distortion, a 6-DOF 3D Kalman Filter, and $O(N^3)$ Kuhn-Munkres (Hungarian) optimal data association.
 
 > **Evaluation Scope:** All benchmarks, visualizations, and consistency checks in this repository are evaluated on deterministic synthetic driving scenarios with controlled Gaussian/Poisson noise models and known ground-truth kinematics.
 
@@ -8,15 +8,11 @@
 
 ## Visual Outputs (Generated Directly by Pure C++17 Engine)
 
-### 1. Low-Light (`0.02 Lux`) Sensor Degradation vs. Active LiDAR Projection
-Synthetic comparison under low illuminance (`0.02 lux`, $f/1.8$, $3.75\,\mu\text{m}$ pixel pitch, $10\text{ ms}$ exposure): **Top:** Passive camera frame dominated by photon shot noise and read noise. **Bottom:** Depth-encoded 3D LiDAR point cloud projected onto the camera plane via $SE(3)$ calibration:
-![Low-Light Sensor Comparison](assets/starlight_night_vision_comparison.png)
-
-### 2. LiDAR-to-Camera Perspective Projection (Depth-Encoded Jet Colormap)
+### 1. LiDAR-to-Camera Perspective Projection (Depth-Encoded Jet Colormap)
 3D LiDAR point clouds (~25,000 points/frame) transformed via $SE(3)$ extrinsic calibration and projected onto the 2D image plane with radial/tangential Brown-Conrady lens distortion modeling:
 ![LiDAR Camera Projection](assets/fusion_camera_projection.png)
 
-### 3. Bird's-Eye View (BEV) Spatial Occupancy & 3D Kalman Trajectory Tracking
+### 2. Bird's-Eye View (BEV) Spatial Occupancy & 3D Kalman Trajectory Tracking
 Top-down metric map illustrating the ego vehicle (cyan), multi-frame 3D Kalman state estimates (amber), and tracked dynamic bounding boxes (emerald):
 ![BEV Radar Tracking](assets/bev_radar_tracking.png)
 
@@ -25,7 +21,7 @@ Top-down metric map illustrating the ego vehicle (cyan), multi-frame 3D Kalman s
 ## Mathematical & Physical Architecture
 
 ### 1. Radiometric Photon-Budget to Covariance Chain (`include/spatiofuse/fusion/photometric_adapter.hpp`)
-To couple optical sensor physics with state estimation, **SpatioFuse-3D** computes expected signal photoelectrons ($S_e$) per pixel from ambient illuminance ($E_{\text{lux}}$), pixel area ($A_{\text{px}}$), lens $f$-number ($N$), scene albedo ($\rho$), exposure time ($t_{\text{exp}}$), and quantum efficiency ($\eta$):
+To couple optical sensor physics with state estimation, the engine computes expected signal photoelectrons ($S_e$) per pixel from ambient illuminance ($E_{\text{lux}}$), pixel area ($A_{\text{px}}$), lens $f$-number ($N$), scene albedo ($\rho$), exposure time ($t_{\text{exp}}$), and quantum efficiency ($\eta$):
 
 $$\Phi_{\text{px}} = E_{\text{lux}} \cdot \kappa_{\text{vis}} \cdot A_{\text{px}} \cdot \frac{\pi \rho}{4 N^2} \cdot t_{\text{exp}}, \quad \text{SNR}_{\text{cam}} = \frac{\eta \Phi_{\text{px}}}{\sqrt{\eta \Phi_{\text{px}} + I_{\text{dark}} t_{\text{exp}} + \sigma_{\text{read}}^2}}$$
 
@@ -76,6 +72,6 @@ ctest -V
 
 ### Docker Verification
 ```bash
-docker build -t spatiofuse-3d .
-docker run --rm spatiofuse-3d
+docker build -t luxfusion-3d .
+docker run --rm luxfusion-3d
 ```
