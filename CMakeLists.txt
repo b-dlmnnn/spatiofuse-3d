@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(SpatioFuse3D VERSION 1.0.0 LANGUAGES CXX)
+project(SpatioFuse3D VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,8 +13,22 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -Wall -Wextra -Wpedantic")
 
 include_directories(${CMAKE_SOURCE_DIR}/include)
 
-add_executable(spatiofuse_demo apps/main.cpp)
+# Opsiyonel NVIDIA CUDA Donanim Algilama
+include(CheckLanguage)
+check_language(CUDA)
+
+if(CMAKE_CUDA_COMPILER)
+    enable_language(CUDA)
+    add_definitions(-DSPATIOFUSE_ENABLE_CUDA)
+    set(BACKEND_SOURCES src/gpu/fusion_kernel.cu)
+    message(STATUS "SpatioFuse-3D: NVIDIA CUDA GPU Acceleration ENABLED")
+else()
+    set(BACKEND_SOURCES src/gpu/cpu_fallback.cpp)
+    message(STATUS "SpatioFuse-3D: Pure C++17 CPU Backend ENABLED (No CUDA detected)")
+endif()
+
+add_executable(spatiofuse_demo apps/main.cpp ${BACKEND_SOURCES})
 
 enable_testing()
-add_executable(spatiofuse_tests tests/test_engine.cpp)
+add_executable(spatiofuse_tests tests/test_engine.cpp ${BACKEND_SOURCES})
 add_test(NAME PhysicsAndMathTests COMMAND spatiofuse_tests)
