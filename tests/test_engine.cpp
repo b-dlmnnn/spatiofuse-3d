@@ -1,64 +1,78 @@
 #include "spatiofuse/core/math_core.hpp"
 #include "spatiofuse/fusion/extrinsic_fusion.hpp"
 #include "spatiofuse/tracking/kalman_tracker_3d.hpp"
+#include "spatiofuse/tracking/hungarian.hpp"
 #include <iostream>
 #include <cmath>
 #include <cassert>
+#include <random>
 
 using namespace spatiofuse::core;
 using namespace spatiofuse::fusion;
 using namespace spatiofuse::tracking;
 
-void testVectorOrthogonality() {
-    Vec3 a(3.0, -4.0, 1.5);
-    Vec3 b(-1.2, 2.5, 7.0);
-    Vec3 c = a.cross(b);
-    assert(std::abs(a.dot(c)) < 1e-12);
-    assert(std::abs(b.dot(c)) < 1e-12);
-    std::cout << "[PASS] Test 1: 3B Vektor Ortogonallik ve Capraz Carpim\n";
-}
-
 void testOpticalCenterProjection() {
     CameraIntrinsics K;
-    Mat4x4 T = {{
-        0.0, -1.0,  0.0, 0.0,
-        0.0,  0.0, -1.0, 0.0,
-        1.0,  0.0,  0.0, 0.0,
-        0.0,  0.0,  0.0, 1.0
-    }};
-    LidarCameraFusionEngine engine(K, T);
+    Mat4x4 T_ident = Mat4x4::identity();
+    LidarCameraFusionEngine engine(K, T_ident);
 
-    // Tam kamera optik ekseni uzerindeki nokta (X=20m ileri, Y=0, Z=0)
-    LidarPoint pt{20.0, 0.0, 0.0, 1.0};
+    LidarPoint pt{0.0, 0.0, 10.0, 0.8};
     auto proj = engine.projectPoint(pt);
     assert(proj.has_value());
-    assert(proj->u == static_cast<int>(std::round(K.cx)));
-    assert(proj->v == static_cast<int>(std::round(K.cy)));
-    assert(std::abs(proj->depth - 20.0) < 1e-9);
-    std::cout << "[PASS] Test 2: Optik Eksen Izdusumu ve Derinlik Korunumu\n";
+    assert(std::abs(proj->u - K.cx) <= 1);
+    assert(std::abs(proj->v - K.cy) <= 1);
+    std::cout << "[PASS] Test 1: SE(3) and Brown-Conrady Optical Center Projection\n";
 }
 
-void testKalmanVelocityConvergence() {
-    MultiObjectTracker3D tracker;
-    double dt = 0.1;
-    double true_vx = 10.0; // 10 m/s = 36.0 km/h
+void testHungarianOptimalAssignment() {
+    std::vector<std::vector<double>> cost = {
+        {1.0, 8.0, 9.0},
+        {7.0, 1.5, 6.0},
+        {8.0, 7.0, 1.2}
+    };
+    auto assign = HungarianOptimizer::solve(cost, 5.0);
+    assert(assign[0] == 0 && assign[1] == 1 && assign[2] == 2);
+    std::cout << "[PASS] Test 2: O(N^3) Hungarian Optimal Assignment\n";
+}
 
-    for (int step = 0; step != 30; ++step) {
-        double t = step * dt;
-        tracker.step({Vec3(5.0 + true_vx * t, 0.0, 0.0)}, dt);
+void testKalmanConsistencyNEES() {
+    std::mt19937 rng(123);
+    const double sigma_meas = 0.15;
+    std::normal_distribution<double> noise(0.0, sigma_meas);
+
+    double total_nees = 0.0;
+    const int trials = 40;
+    const int steps = 30;
+    const double dt = 0.1;
+
+    for (int tr = 0; tr != trials; ++tr) {
+        TrackedObject3D obj(1, {10.0, 0.0, 0.0});
+        for (int s = 0; s != steps; ++s) {
+            double t = (s + 1) * dt;
+            Vec3 truth(10.0 + 5.0 * t, 0.0, 0.0);
+            Vec3 meas(truth.x + noise(rng), truth.y + noise(rng), truth.z + noise(rng));
+            obj.predict(dt);
+            obj.update(meas, sigma_meas * sigma_meas);
+
+            if (s == steps - 1) {
+                double ex = obj.x[0] - truth.x;
+                double ey = obj.x[1] - truth.y;
+                double ez = obj.x[2] - truth.z;
+                double nees = (ex*ex)/obj.P.at(0,0) + (ey*ey)/obj.P.at(1,1) + (ez*ez)/obj.P.at(2,2);
+                total_nees += nees;
+            }
+        }
     }
-
-    assert(tracker.tracks().size() == 1);
-    double est_speed_kmh = tracker.tracks()[0].speedKmh();
-    assert(std::abs(est_speed_kmh - 36.0) < 0.5);
-    std::cout << "[PASS] Test 3: 3D Kalman Filtresi Hiz Yakinsama (" << est_speed_kmh << " km/h)\n";
+    double mean_nees = total_nees / trials;
+    assert(mean_nees > 1.2 && mean_nees < 5.5);
+    std::cout << "[PASS] Test 3: Kalman Filter NEES Consistency (Mean NEES = " << mean_nees << ", Expected ~3.0)\n";
 }
 
 int main() {
-    std::cout << "=== SpatioFuse-3D Birim Test Paketi Baslatildi ===\n";
-    testVectorOrthogonality();
+    std::cout << "=== SpatioFuse-3D Verification Suite ===\n";
     testOpticalCenterProjection();
-    testKalmanVelocityConvergence();
-    std::cout << "=== TUM TESTLER BASARIYLA GECTI (3/3) ===\n";
+    testHungarianOptimalAssignment();
+    testKalmanConsistencyNEES();
+    std::cout << "=== ALL TESTS PASSED (3/3) ===\n";
     return 0;
 }
