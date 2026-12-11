@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(SpatioFuse3D VERSION 1.1.0 LANGUAGES CXX)
+project(SpatioFuse3D VERSION 1.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,7 +13,6 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -Wall -Wextra -Wpedantic")
 
 include_directories(${CMAKE_SOURCE_DIR}/include)
 
-# Opsiyonel NVIDIA CUDA Donanim Algilama
 include(CheckLanguage)
 check_language(CUDA)
 
@@ -28,6 +27,7 @@ else()
 endif()
 
 add_executable(spatiofuse_demo apps/main.cpp ${BACKEND_SOURCES})
+add_executable(spatiofuse_night_vision apps/night_vision_demo.cpp)
 
 enable_testing()
 add_executable(spatiofuse_tests tests/test_engine.cpp ${BACKEND_SOURCES})
