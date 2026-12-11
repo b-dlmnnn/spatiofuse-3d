@@ -106,13 +106,13 @@ struct TrackedObject3D {
         age++;
     }
 
-    void update(const Vec3& z) {
+    void update(const Vec3& z, double meas_noise_R = 0.04) {
         std::array<double, 3> y = {z.x - x[0], z.y - x[1], z.z - x[2]};
 
         Mat3x3 S{};
         for (size_t i = 0; i != 3; ++i) {
             for (size_t j = 0; j != 3; ++j) S.at(i, j) = P.at(i, j);
-            S.at(i, i) += 0.04;
+            S.at(i, i) += meas_noise_R;
         }
 
         Mat3x3 S_inv = invert3x3(S);
@@ -145,11 +145,10 @@ struct TrackedObject3D {
 
 class MultiObjectTracker3D {
 public:
-    void step(const std::vector<Vec3>& detections, double dt) {
+    void step(const std::vector<Vec3>& detections, double dt, double meas_noise_R = 0.04) {
         for (auto& trk : tracks_) trk.predict(dt);
 
         if (!tracks_.empty() && !detections.empty()) {
-            // Global Okid Mesafesi Maliyet Matrisi Olustur
             std::vector<std::vector<double>> cost_matrix(
                 tracks_.size(), std::vector<double>(detections.size(), 0.0)
             );
@@ -159,14 +158,13 @@ public:
                 }
             }
 
-            // Optimal Macar Algoritmasi ile Eslesmeleri Coz
             std::vector<int> assignments = HungarianOptimizer::solve(cost_matrix, 3.5);
             std::vector<bool> det_matched(detections.size(), false);
 
             for (size_t i = 0; i != tracks_.size(); ++i) {
                 int det_idx = assignments[i];
                 if (det_idx != -1) {
-                    tracks_[i].update(detections[det_idx]);
+                    tracks_[i].update(detections[det_idx], meas_noise_R);
                     det_matched[det_idx] = true;
                 }
             }
