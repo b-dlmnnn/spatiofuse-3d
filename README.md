@@ -6,7 +6,7 @@
 
 ## Visual Outputs (Generated Directly by Pure C++17 Engine)
 
-### 1. Sub-Lux Zifiri Karanlık / Starlight-Free Night Vision (`0.002 Lux`)
+### 1. Sub-Lux Starlight-Free Night Vision (`0.002 Lux`)
 Comparison under moonless darkness (`0.002 lux`): **Top:** Passive camera blinded by photon shot noise. **Bottom:** `SpatioFuse-3D` dynamically shifting sensor trust to 98% active LiDAR via photometric SNR adaptation to resolve road geometry and oncoming/leading vehicles in full 3D:
 ![Sub-Lux Night Vision Comparison](assets/starlight_night_vision_comparison.png)
 
