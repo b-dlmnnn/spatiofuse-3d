@@ -15,7 +15,7 @@
     <text x="231" y="15" fill="#f8fafc">Dependencies</text>
     <text x="326" y="15" fill="#ffffff">Zero</text>
 
-                                           "22" rx="4" fill="#1e293b"/>
+    <rect x="376" y="0" width="136" height="22" rx="4" fill="#1e293b"/>
     <rect x="434" y="0" width="78" height="22" rx="4" fill="#1d4ed8"/>
     <text x="385" y="15" fill="#f8fafc">License</text>
     <text x="442" y="15" fill="#ffffff">Apache 2.0</text>
