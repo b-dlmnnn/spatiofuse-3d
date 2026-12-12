@@ -1,6 +1,6 @@
 # LuxFusion-3D
 
-![Build Badges](assets/badges_v2.png)
+<img src="assets/badges_v2.png" height="22" alt="Build Badges">
 
 **Zero-dependency Pure C++17 & CUDA engine for photon-budget SNR-adaptive LiDAR–Camera sensor fusion, multi-frame low-light image enhancement, and 3D Multi-Object Tracking (MOT).**
 
