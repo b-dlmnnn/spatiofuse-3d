@@ -4,9 +4,9 @@
 
 **Zero-dependency Pure C++17 & CUDA engine for photon-budget SNR-adaptive LiDAR–Camera sensor fusion, multi-frame low-light image enhancement, and 3D Multi-Object Tracking (MOT).**
 
-![LuxFusion-3D End-to-End Perception Overview](assets/luxfusion_showcase.png)
+![LuxFusion-3D End-to-End Perception Overview](assets/real_nuscenes_fusion.png)
 
-> **Evaluation Scope:** All benchmarks, visualizations, and consistency checks in this repository are evaluated on deterministic synthetic driving scenarios with controlled Gaussian/Poisson noise models and known ground-truth kinematics.
+> **Evaluation Scope:** All benchmarks, visualizations, and consistency checks in this repository are evaluated on real nuScenes multi-sensor driving data (1600x900 RGB camera, 32-beam 3D LiDAR point cloud, and factory extrinsic calibration) alongside deterministic Monte Carlo benchmarks.
 
 ---
 
